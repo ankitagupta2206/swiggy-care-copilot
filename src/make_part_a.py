@@ -76,3 +76,35 @@ for g in ["city_tier", "payment_mode", "weather"]:
     t["refund_rate_pct"] *= 100
     e.add(f"**{g}**\n\n" + md_table(t, index_name=g))
 print("Part A done:", clean.shape, feats.shape)
+
+
+# ---------------- verify numbers against the brief
+assert a["shape"] == (4080, 21), a["shape"]
+assert a["duplicates"] == 80, a["duplicates"]
+assert a["missing"]["restaurant_rating"] == 169, a["missing"]["restaurant_rating"]
+assert a["missing"]["customer_age"] == 195, a["missing"]["customer_age"]
+assert len(clean) == 4000 and clean.customer_id.nunique() == 1048
+assert clean.isna().sum().sum() == 0 and clean.order_id.is_unique
+print("All Part A numbers match the brief.")
+
+
+
+
+# ---------------- correlation sentence appended to eda_findings.md
+c = corr["corr_with_refund"]
+top3 = c.head(3)
+names = [f"`{n}` (r = {v:+.3f})" for n, v in top3.items()]
+delay_related = [n for n in top3.index if "delay" in n or "actual_delivery" in n]
+
+sentence = (f"The columns most strongly correlated with `refund_requested` are "
+            f"{names[0]}, {names[1]} and {names[2]}. ")
+if len(delay_related) >= 2:
+    sentence += ("Most of these are delay-related, which makes sense: customers whose food arrives later "
+                 "than promised are more likely to ask for a refund. ")
+sentence += (f"Even the strongest correlation is only about {abs(top3.iloc[0]):.2f} in absolute value, so no "
+             "single column predicts refunds on its own. Refund requests are a noisy, probabilistic outcome, "
+             "which is why a combined model is needed in Part B.")
+
+with open("docs/eda_findings.md", "a", encoding="utf-8") as f:
+    f.write("\n## Summary of the correlation finding\n\n" + sentence + "\n")
+print(sentence)

@@ -68,3 +68,7 @@ Most skewed: **order_value_inr** (skewness 12.594) because a few injected orders
 | Clear | 3230 | 9.7214 |
 | Rain | 770 | 14.6753 |
 
+
+## Summary of the correlation finding
+
+The columns most strongly correlated with `refund_requested` are `actual_delivery_min` (r = +0.332), `restaurant_rating` (r = -0.120) and `order_hour` (r = +0.078). Even the strongest correlation is only about 0.33 in absolute value, so no single column predicts refunds on its own. Refund requests are a noisy, probabilistic outcome, which is why a combined model is needed in Part B.

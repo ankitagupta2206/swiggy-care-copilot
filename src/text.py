@@ -10,7 +10,7 @@ MENTION_RE = re.compile(r"@\w+")
 ORDREF_RE = re.compile(r"\border\s*#\s*ord\d+")
 HASH_RE = re.compile(r"#\w+")
 _stem = PorterStemmer()
-CHOSEN = "tfidf"    # set to "mlp" if the PyTorch model is clearly better (Part C task 6)
+CHOSEN = "mlp"    # set to "mlp" if the PyTorch model is clearly better (Part C task 6)
 
 
 def clean_text(s):

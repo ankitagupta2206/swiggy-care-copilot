@@ -20,7 +20,7 @@ Customers: 1048 (one row per customer_id). Columns standardised: ['orders_last_9
 | 1 | Frequent Regulars | 412 | 14.0049 | 278.5850 | 704.5728 | 9.9040 |
 | 2 | Big-Basket Premium | 270 | 5.1222 | 740.0037 | 510.9926 | 12.7778 |
 
-**Segment names:** segment 0 = **New Occasional** (366 customers, about 2.2 orders per 90 days, average tenure about 61 days, refund rate 11.41%); segment 1 = **Frequent Regulars** (412 customers, about 14.0 orders per 90 days, average basket about 279 INR, refund rate 9.90%); segment 2 = **Big-Basket Premium** (270 customers, average basket about 740 INR, about 5.1 orders per 90 days, refund rate 12.78%).
+Segment names: segment 0 = New Occasional (366 customers, about 2.2 orders per 90 days, average tenure about 61 days, refund rate 11.41%); segment 1 = Frequent Regulars (412 customers, about 14.0 orders per 90 days, average basket about 279 INR, refund rate 9.90%); segment 2 = Big-Basket Premium (270 customers, average basket about 740 INR, about 5.1 orders per 90 days, refund rate 12.78%).
 
 The names come from the profile: segment 1 has by far the most orders and a long tenure, segment 2 has the highest average order value by a wide margin, and segment 0 has the lowest tenure and order count. The three segments sum to 1,048 customers, matching the distinct customer count. Refund rates differ only a little (9.90% to 12.78%), so segment membership is a weak predictor of refunds on its own, which fits the data because the generator's refund probability depends on delay, rating, item count, payment mode and tenure, not on customer type directly.
 
@@ -35,11 +35,11 @@ Refund rate: train 10.688%, test 10.625%. `segment` is one-hot encoded (segment_
 
 ## 3. Baseline and the right metric
 
-Always-predict-no-refund accuracy on the test set: **0.8938**.
+Always-predict-no-refund accuracy on the test set: 0.8938.
 
-**Two sentences on why accuracy misleads here (about 89% of orders are non-refunds, so a useless model scores about 0.89 while catching zero refunds).**
+Two sentences on why accuracy misleads here (about 89% of orders are non-refunds, so a useless model scores about 0.89 while catching zero refunds).
 
-**Logistic regression (scaler fitted on train only), threshold 0.5**
+Logistic regression (scaler fitted on train only), threshold 0.5
 
 | index | pred 0 | pred 1 |
 |---|---|---|
@@ -68,14 +68,14 @@ Gap = train ROC AUC minus mean CV ROC AUC (rule used here: >0.10 clear, >0.03 mi
 
 ## 5. Tuning
 
-Scoring metric: **average_precision** (PR-AUC). It focuses on how well the rare refund class is ranked and ignores the huge pool of true negatives; accuracy and plain ROC AUC are dominated by the majority class. The grid evaluates 18 combinations; the randomized search evaluates n_iter=15 sampled combinations, each with 5-fold CV.
+Scoring metric: average_precision(PR-AUC). It focuses on how well the rare refund class is ranked and ignores the huge pool of true negatives; accuracy and plain ROC AUC are dominated by the majority class. The grid evaluates 18 combinations; the randomized search evaluates n_iter=15 sampled combinations, each with 5-fold CV.
 
 | model | combos_evaluated | cv_average_precision | precision | recall | f1 | roc_auc | best_params |
 |---|---|---|---|---|---|---|---|
 | RF (GridSearchCV) | 18 | 0.4015 | 1.0000 | 0.1765 | 0.3000 | 0.7712 | {'max_depth': 10, 'min_samples_leaf': 10, 'n_estimators': 400} |
 | XGB (RandomizedSearchCV) | 15 | 0.4118 | 0.9474 | 0.2118 | 0.3462 | 0.7919 | {'subsample': 0.7, 'n_estimators': 100, 'max_depth': 2, 'learning_rate': 0.05, 'colsample_bytree': 0.85} |
 
-**Champion: XGB (RandomizedSearchCV)**, chosen by cross-validated average_precision on the training part, not by test score.
+Champion: XGB (RandomizedSearchCV), chosen by cross-validated average_precision on the training part, not by test score.
 
 ## 6. Decision threshold with cost (FP = INR 15, FN = INR 120)
 
@@ -86,7 +86,7 @@ Scoring metric: **average_precision** (PR-AUC). It focuses on how well the rare 
 | 0.4000 | 709 | 6 | 63 | 22 | 0.7857 | 0.2588 | 0.3894 | 7650 |
 | 0.5000 | 714 | 1 | 67 | 18 | 0.9474 | 0.2118 | 0.3462 | 8055 |
 
-Cheapest threshold: **0.2**, saved as `RISK_THRESHOLD` in src/predict.py. **Limitation:** this decision was made on the test set (it is the one allowed exception), so its cost estimate is slightly optimistic.
+Cheapest threshold: 0.2, saved as `RISK_THRESHOLD` in src/predict.py. Limitation: this decision was made on the test set (it is the one allowed exception), so its cost estimate is slightly optimistic.
 
 ## 7. Regularisation and interpretation
 
@@ -95,7 +95,7 @@ Cheapest threshold: **0.2**, saved as `RISK_THRESHOLD` in src/predict.py. **Limi
 | l2 | liblinear | 0.0500 | 0 | - |
 | l1 | liblinear | 0.0500 | 34 | order_hour, order_value_inr, delivery_distance_km, promised_eta_min, actual_delivery_min, customer_age, customer_tenure_days, avg_order_value_inr, order_month, order_dayofweek, is_weekend, delay_ratio, value_per_item, membership_level_code, is_high_value_order, city_tier_Metro, city_tier_Tier-2, cuisine_category_North Indian, cuisine_category_South Indian, cuisine_category_Biryani, cuisine_category_Fast Food, cuisine_category_Desserts, cuisine_category_Chinese, payment_mode_Card, payment_mode_Cash on Delivery, payment_mode_Wallet, weather_Clear, weather_Rain, distance_band_2-4, distance_band_4-6, distance_band_6-9, segment_0, segment_1, segment_2 |
 
-Random forest out-of-bag score (untuned RF): **0.9047**.
+Random forest out-of-bag score (untuned RF): 0.9047.
 
 | feature | impurity_importance | perm_importance_auc | perm_std | carries_signal |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Random forest out-of-bag score (untuned RF): **0.9047**.
 | restaurant_rating | 0.0513 | 0.0214 | 0.0104 | True |
 | promised_eta_min | 0.0461 | -0.0080 | 0.0080 | False |
 
-**Two sentences on whether the top features make business sense (delay-related features and rating should; features with near-zero permutation importance such as order_hour or customer_age are noise that impurity importance over-ranks), and which listed features carry no signal (carries_signal = False).**
+Two sentences on whether the top features make business sense (delay-related features and rating should; features with near-zero permutation importance such as order_hour or customer_age are noise that impurity importance over-ranks), and which listed features carry no signal (carries_signal = False).
 
 ## 8. Fairness check (city_tier, champion at RISK_THRESHOLD)
 
@@ -121,7 +121,7 @@ Random forest out-of-bag score (untuned RF): **0.9047**.
 
 Absolute gaps: pct_flagged_risky = 8.681, recall = 0.108, precision = 0.120
 
-**Say whether each gap is acceptable (Tier-2 genuinely has more delays in the generator, so a higher flag rate may be legitimate; sample is tiny, about 18 positives), and one mitigation, e.g. group-specific thresholds or reweighting.**
+Say whether each gap is acceptable (Tier-2 genuinely has more delays in the generator, so a higher flag rate may be legitimate; sample is tiny, about 18 positives), and one mitigation, e.g. group-specific thresholds or reweighting.
 
 ## 9. Versioning
 

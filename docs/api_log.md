@@ -8,7 +8,7 @@ uvicorn app:app --host 127.0.0.1 --port 8000
 
 ## /predict-risk
 
-**Call 1** (HTTP 200, 676.4 ms)
+**Call 1** (HTTP 200, 54.3 ms)
 
 Request:
 ```json
@@ -44,7 +44,7 @@ Response:
 }
 ```
 
-**Call 2** (HTTP 200, 22.7 ms)
+**Call 2** (HTTP 200, 14.5 ms)
 
 Request:
 ```json
@@ -80,7 +80,7 @@ Response:
 }
 ```
 
-**Call 3** (HTTP 422, 9.8 ms)
+**Call 3** (HTTP 422, 2.4 ms)
 
 Request:
 ```json
@@ -129,7 +129,7 @@ Response:
 
 ## /triage
 
-**Call 1** (HTTP 200, 28856.0 ms)
+**Call 1** (HTTP 200, 75.2 ms)
 
 Request:
 ```json
@@ -145,7 +145,7 @@ Response:
 }
 ```
 
-**Call 2** (HTTP 200, 20.1 ms)
+**Call 2** (HTTP 200, 18.8 ms)
 
 Request:
 ```json
@@ -161,7 +161,7 @@ Response:
 }
 ```
 
-**Call 3** (HTTP 422, 4.8 ms)
+**Call 3** (HTTP 422, 2.4 ms)
 
 Request:
 ```json
@@ -191,7 +191,7 @@ Response:
 
 ## /ask
 
-**Call 1** (HTTP 200, 51.6 ms)
+**Call 1** (HTTP 200, 64.4 ms)
 
 Request:
 ```json
@@ -260,7 +260,7 @@ Response:
 }
 ```
 
-**Call 2** (HTTP 200, 79.3 ms)
+**Call 2** (HTTP 200, 71.7 ms)
 
 Request:
 ```json
@@ -349,7 +349,7 @@ Response:
 }
 ```
 
-**Call 3** (HTTP 422, 2.5 ms)
+**Call 3** (HTTP 422, 2.0 ms)
 
 Request:
 ```json
@@ -380,8 +380,8 @@ Response:
 
 | mode | total | per_order_ms |
 |---|---|---|
-| predict_one (avg of 100 calls) | 1412 ms for 100 | 14.1189 |
-| predict_batch (4,000 orders) | 54 ms | 0.0136 |
+| predict_one (avg of 100 calls) | 1089 ms for 100 | 10.8893 |
+| predict_batch (4,000 orders) | 44 ms | 0.0110 |
 
 Largest |predict_one - predict_batch| over 20 orders: **0.00e+00** (must be < 1e-9).
 
